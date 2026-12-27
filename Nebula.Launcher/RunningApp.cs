@@ -1,14 +1,18 @@
-using Nebula.Runner.Services;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using Nebula.Launcher.Services;
 using Nebula.Shared;
 using Nebula.Shared.Services;
 using Nebula.Shared.Services.Logging;
 using Nebula.Shared.Utils;
 using Robust.LoaderApi;
 
-namespace Nebula.Runner;
+namespace Nebula.Launcher;
 
 [ServiceRegister]
-public sealed class App(RunnerService runnerService, ContentService contentService, DebugService debugService, RedialService redialService): IRedialApi
+public sealed class RunningApp(RunnerService runnerService, ContentService contentService, DebugService debugService, RedialService redialService): IRedialApi
 {
     public ILogger logger = debugService.GetLogger("Runner");
     

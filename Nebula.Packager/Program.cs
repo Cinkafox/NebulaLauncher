@@ -1,7 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Nebula.Shared;
 using Nebula.SharedModels;
 
@@ -70,10 +69,7 @@ public static class Program
             Console.WriteLine($"Added {hashStr} file name {fileNameCut}");
         }
 
-        var manifestRuntimeInfo = new LauncherRuntimeInfo(
-            CurrentConVar.DotnetVersion.DefaultValue!,
-            CurrentConVar.DotnetUrl.DefaultValue!
-            );
+        var manifestRuntimeInfo = CurrentConVar.DotnetApplicationInfo.DefaultValue!;
         
         using var manifest = File.CreateText(Path.Combine(destinationDirectory, "manifest.json"));
         manifest.AutoFlush = true;

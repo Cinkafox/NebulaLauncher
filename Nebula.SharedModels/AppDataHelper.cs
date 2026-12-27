@@ -69,17 +69,18 @@ public static class UrlValidator
     }
 }
 
-public static class DotnetUrlHelper
+public static class ApplicationUrlHelper
 {
     public static string GetExtension()
     {
         return OperatingSystem.IsWindows() ? ".exe" : string.Empty;
     }
-    public static string GetCurrentPlatformDotnetUrl(Dictionary<string, string> dotnetUrl)
+    
+    public static string GetCurrentPlatformAppUrl(Dictionary<string, string> urls)
     {
         var rid = GetRuntimeIdentifier();
 
-        if (dotnetUrl.TryGetValue(rid, out var url)) return url;
+        if (urls.TryGetValue(rid, out var url)) return url;
 
         throw new PlatformNotSupportedException($"No download URL available for the current platform: {rid}");
     }

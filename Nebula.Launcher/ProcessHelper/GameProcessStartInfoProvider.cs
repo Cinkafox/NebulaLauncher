@@ -1,29 +1,22 @@
 using System;
 using System.Diagnostics;
-using System.IO;
-using System.Reflection;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using Nebula.Launcher.Utils;
 using Nebula.Launcher.ViewModels.Pages;
 using Nebula.Shared;
 using Nebula.Shared.Models;
-using Nebula.Shared.Services;
 
 namespace Nebula.Launcher.ProcessHelper;
 
 [ServiceRegister(isSingleton:false)]
-public sealed class GameProcessStartInfoProvider(DotnetResolverService resolverService, AccountInfoViewModel accountInfoViewModel) : 
-    DotnetProcessStartInfoProviderBase(resolverService)
+public sealed class GameProcessStartInfoProvider(AccountInfoViewModel accountInfoViewModel) : 
+    IProcessStartInfoProvider
 {
     private string? _publicKey;
     private RobustUrl _address = default!;
     
-    protected override string GetDllPath()
-    {
-        var path = Path.GetDirectoryName(Assembly.GetEntryAssembly()?.Location);
-        return Path.Join(path, "Nebula.Runner.dll");
-    }
-
     public GameProcessStartInfoProvider WithBuildInfo(string publicKey, RobustUrl address)
     {
         _publicKey = publicKey;
@@ -32,13 +25,21 @@ public sealed class GameProcessStartInfoProvider(DotnetResolverService resolverS
         return this;
     }
 
-    public override async Task<ProcessStartInfo> GetProcessStartInfo(CancellationToken cancellationToken = default)
+    public async Task<ProcessStartInfo> PrepareAndGetProcessStartInfo(CancellationToken cancellationToken = default)
     {
-        var baseStart = await base.GetProcessStartInfo(cancellationToken);
+        var baseStart = new ProcessStartInfo
+        {
+            FileName = AppInfoHelper.GetApplicationLaunchInfo().ExecutablePath,
+            CreateNoWindow = true,
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            StandardOutputEncoding = Encoding.UTF8
+        };
         
         var authProv = accountInfoViewModel.Credentials.Value;
         if(authProv is null) 
-            throw new Exception("Client is without selected auth");
+            throw new Exception("No credentials provided for starting process");
 
         baseStart.EnvironmentVariables["ROBUST_AUTH_USERID"] = authProv.UserId.ToString();
         baseStart.EnvironmentVariables["ROBUST_AUTH_TOKEN"] = authProv.Token.Token;

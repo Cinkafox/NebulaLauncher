@@ -6,5 +6,6 @@ namespace Nebula.Launcher.ProcessHelper;
 
 public interface IProcessStartInfoProvider
 {
-    public Task<ProcessStartInfo> GetProcessStartInfo(CancellationToken cancellationToken = default);
+    public Task<ProcessStartInfo> PrepareAndGetProcessStartInfo(
+        CancellationToken cancellationToken = default);
 }

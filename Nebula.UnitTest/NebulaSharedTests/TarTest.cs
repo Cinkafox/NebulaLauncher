@@ -9,7 +9,7 @@ using Nebula.SharedModels;
 namespace Nebula.UnitTest.NebulaSharedTests;
 
 [TestFixture]
-[TestOf(typeof(DotnetResolverService))]
+[TestOf(typeof(ApplicationResolverService))]
 public class TarTest : BaseSharedTest
 {
     private FileService _fileService = default!;
@@ -34,7 +34,7 @@ public class TarTest : BaseSharedTest
     {
         Console.WriteLine($"Downloading dotnet linux-x64...");
         
-        if(!_configurationService.GetConfigValue(CurrentConVar.DotnetUrl)!.TryGetValue("linux-x64", out var url))
+        if(!_configurationService.GetConfigValue(CurrentConVar.DotnetApplicationInfo)!.RuntimeOS.TryGetValue("linux-x64", out var url))
             throw new NullReferenceException();
 
         using var response = await _httpClient.GetAsync(url);

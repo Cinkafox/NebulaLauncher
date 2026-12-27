@@ -6,6 +6,7 @@ using Nebula.Shared.ConfigMigrations;
 using Nebula.Shared.Configurations;
 using Nebula.Shared.Configurations.Migrations;
 using Nebula.Shared.Services;
+using Nebula.SharedModels;
 
 namespace Nebula.Launcher;
 
@@ -55,7 +56,14 @@ public static class LauncherConVar
 
     public static readonly ConVar<string> CurrentLang = ConVarBuilder.Build<string>("launcher.language", CultureInfo.CurrentCulture.Name);
     
-    public static readonly ConVar<string> ILSpyUrl = ConVarBuilder.Build<string>("decompiler.url",
-    "https://feline.durenko.tatar/ILSpy_selfcontained_10.0.0.8330-x64.zip");
-    public static readonly ConVar<string> ILSpyVersion = ConVarBuilder.Build<string>("dotnet.version", "10");
+    
+    public static readonly ConVar<ApplicationRuntimeInfo> ILSpyApplicationInfo = ConVarBuilder.Build<ApplicationRuntimeInfo>("decompiler.application.info", 
+        new ApplicationRuntimeInfo(
+            "11",
+            new(){
+                {"win-x64", "https://github.com/icsharpcode/ILSpy/releases/download/v11.3/ILSpy_windows_selfcontained_11.3.0.10298-x64.zip"},
+                {"linux-x64", "https://github.com/icsharpcode/ILSpy/releases/download/v11.3/ILSpy_linux-x64_11.3.0.10298.zip"}
+            },
+            "ILSpy"
+        ));
 }

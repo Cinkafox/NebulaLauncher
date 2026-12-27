@@ -1,9 +1,11 @@
+using System;
+using System.Collections.Generic;
 using System.Reflection;
 using Nebula.Shared;
 using Nebula.Shared.FileApis;
 using Nebula.Shared.Services;
 
-namespace Nebula.Runner.Services;
+namespace Nebula.Launcher.Services;
 
 [ServiceRegister]
 public class ReflectionService(AssemblyService assemblyService)
@@ -45,13 +47,13 @@ public class ReflectionService(AssemblyService assemblyService)
 
     public Type GetType(string name)
     {
-        var prefix = ExtrackPrefix(name);
+        var prefix = ExtractPrefix(name);
         return !_typeCache.TryGetValue(prefix, out var assembly)
             ? GetTypeImp(name)!
             : assembly.GetType(name)!;
     }
 
-    private string ExtrackPrefix(string path)
+    private string ExtractPrefix(string path)
     {
         var sp = path.Split(".");
         return sp[0] + "." + sp[1];

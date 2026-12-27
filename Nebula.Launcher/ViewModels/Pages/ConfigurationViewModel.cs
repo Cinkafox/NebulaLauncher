@@ -97,7 +97,6 @@ public partial class ConfigurationViewModel : ViewModelBase
 
     private void InitConfiguration()
     {
-        AddCvarConf(LauncherConVar.ILSpyUrl);
         AddCvarConf(LauncherConVar.Hub);
         AddCvarConf(LauncherConVar.AuthServers);
         AddCvarConf(CurrentConVar.EngineManifestUrl);

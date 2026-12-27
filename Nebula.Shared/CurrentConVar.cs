@@ -1,6 +1,7 @@
 using Nebula.Shared.Configurations;
 using Nebula.Shared.Models;
 using Nebula.Shared.Services;
+using Nebula.SharedModels;
 
 namespace Nebula.Shared;
 
@@ -32,14 +33,17 @@ public static class CurrentConVar
     public static readonly ConVar<Dictionary<string, string>> ServerManifestHash = 
         ConVarBuilder.Build<Dictionary<string, string>>("server.manifest.hash",[]);
     
-    public static readonly ConVar<Dictionary<string,string>> DotnetUrl = ConVarBuilder.Build<Dictionary<string,string>>("dotnet.url",
-        new(){
-            {"win-x64", "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.2/dotnet-runtime-10.0.2-win-x64.zip"},
-            {"win-x86", "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.2/dotnet-runtime-10.0.2-win-x86.zip"},
-            {"linux-x64", "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.2/dotnet-runtime-10.0.2-linux-x64.tar.gz"}
-        });
+    public static readonly ConVar<ApplicationRuntimeInfo> DotnetApplicationInfo = ConVarBuilder.Build<ApplicationRuntimeInfo>("dotnet.application.info", 
+        new ApplicationRuntimeInfo(
+            "10.0.2",
+            new(){
+                {"win-x64", "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.2/dotnet-runtime-10.0.2-win-x64.zip"},
+                {"win-x86", "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.2/dotnet-runtime-10.0.2-win-x86.zip"},
+                {"linux-x64", "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.2/dotnet-runtime-10.0.2-linux-x64.tar.gz"}
+            },
+            "dotnet"
+        ));
     
-    public static readonly ConVar<string> DotnetVersion = ConVarBuilder.Build<string>("dotnet.version", "10.0.2");
     public static readonly ConVar<int> ContentDownloadConcurrently = ConVarBuilder.Build<int>("engine.contentDownloadConcurrently", 3);
 
     public static readonly ConVar<Dictionary<string, string>> DnsResolveIps =

@@ -117,6 +117,11 @@ public sealed partial class LoadingContextEntry(LoadingContextViewModel mainMode
             return instance;
         }
     }
+    
+    public ILoadingHandler CreateLoadingContext<T>() where T : ILoadingFormater, new()
+    {
+        return CreateLoadingContext(new T());
+    }
 
     public void PasteSpeed(int speed)
     {

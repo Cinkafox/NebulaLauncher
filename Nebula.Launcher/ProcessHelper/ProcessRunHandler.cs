@@ -11,6 +11,7 @@ namespace Nebula.Launcher.ProcessHelper;
 public class ProcessRunHandler : IDisposable
 {
     private Process? _process;
+    private readonly IProcessStartInfoProvider _processStartInfoProvider;
     private readonly IProcessLogConsumer _logConsumer;
     
     private StringBuilder _lastErrorBuilder = new StringBuilder();
@@ -18,15 +19,14 @@ public class ProcessRunHandler : IDisposable
     public bool IsRunning => _process is not null;
     public Action<ProcessRunHandler>? OnProcessExited;
 
-    public AsyncValueCache<ProcessStartInfo> ProcessStartInfoProvider { get; }
+    public AsyncValueCache<ProcessStartInfo>? ProcessStartInfoProvider { get; private set; }
     
     public bool Disposed { get; private set; }
     
     public ProcessRunHandler(IProcessStartInfoProvider processStartInfoProvider, IProcessLogConsumer logConsumer)
     {
+        _processStartInfoProvider = processStartInfoProvider;
         _logConsumer = logConsumer;
-
-        ProcessStartInfoProvider = new AsyncValueCache<ProcessStartInfo>(processStartInfoProvider.GetProcessStartInfo);
     }
 
     private void CheckIfDisposed()
@@ -40,6 +40,9 @@ public class ProcessRunHandler : IDisposable
         CheckIfDisposed();
         if(_process is not null) 
             throw new InvalidOperationException("Already running");
+        
+        ProcessStartInfoProvider =
+            new AsyncValueCache<ProcessStartInfo>(_processStartInfoProvider.PrepareAndGetProcessStartInfo);
         
         _process = Process.Start(ProcessStartInfoProvider.GetValue());
         
@@ -107,7 +110,7 @@ public class ProcessRunHandler : IDisposable
             return;
         }
         
-        ProcessStartInfoProvider.Invalidate();
+        ProcessStartInfoProvider?.Invalidate();
         
         CheckIfDisposed();
         

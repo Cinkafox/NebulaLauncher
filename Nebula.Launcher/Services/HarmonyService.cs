@@ -1,8 +1,8 @@
-using System.Data;
+using System;
 using HarmonyLib;
 using Nebula.Shared;
 
-namespace Nebula.Runner.Services;
+namespace Nebula.Launcher.Services;
 
 [ServiceRegister]
 public class HarmonyService(ReflectionService reflectionService)
