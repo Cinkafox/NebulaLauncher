@@ -27,9 +27,11 @@ public sealed class GameProcessStartInfoProvider(AccountInfoViewModel accountInf
 
     public async Task<ProcessStartInfo> PrepareAndGetProcessStartInfo(CancellationToken cancellationToken = default)
     {
+        var appInfo = AppInfoHelper.GetApplicationLaunchInfo();
         var baseStart = new ProcessStartInfo
         {
-            FileName = AppInfoHelper.GetApplicationLaunchInfo().ExecutablePath,
+            FileName = appInfo.ExecutablePath,
+            Arguments = string.Join(' ', appInfo.BaseArguments),
             CreateNoWindow = true,
             UseShellExecute = false,
             RedirectStandardOutput = true,
