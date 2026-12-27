@@ -165,7 +165,7 @@ public partial class MainWindow : Window
     private HashSet<LauncherManifestEntry> FilterEntries(IEnumerable<LauncherManifestEntry> entries)
     {
         var filtered = new HashSet<LauncherManifestEntry>();
-        var runtimeIdentifier = DotnetUrlHelper.GetRuntimeIdentifier();
+        var runtimeIdentifier = ApplicationUrlHelper.GetRuntimeIdentifier();
 
         foreach (var entry in entries)
         {
@@ -182,7 +182,7 @@ public partial class MainWindow : Window
         return filtered;
     }
 
-    private void Save(HashSet<LauncherManifestEntry> entries, LauncherRuntimeInfo info)
+    private void Save(HashSet<LauncherManifestEntry> entries, ApplicationRuntimeInfo info)
     {
         ConfigurationStandalone.SetConfigValue(UpdateConVars.CurrentLauncherManifest, new LauncherManifest(entries, info));
     }
