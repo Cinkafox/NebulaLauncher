@@ -84,15 +84,22 @@ public sealed class EngineService
         return moduleInfo;
     }
 
-    public EngineBuildInfo? GetVersionInfo(string version)
+    public EngineBuildInfo? GetVersionInfo(string version, out bool insecure)
     {
+        insecure = true;
         GetEngineInfo(out var modulesInfo, out var engineVersionInfo);
-
+        
         if (!engineVersionInfo.TryGetValue(version, out var foundVersion))
             return null;
 
         if (foundVersion.RedirectVersion != null)
-            return GetVersionInfo(foundVersion.RedirectVersion);
+            return GetVersionInfo(foundVersion.RedirectVersion, out insecure);
+
+        if (foundVersion.Insecure)
+        {
+            insecure = true;
+            return null;
+        }
 
         var bestRid = RidUtility.FindBestRid(foundVersion.Platforms.Keys);
         if (bestRid == null) bestRid = "linux-x64";
@@ -102,14 +109,16 @@ public sealed class EngineService
         return foundVersion.Platforms[bestRid];
     }
 
-    public bool TryGetVersionInfo(string version, [NotNullWhen(true)] out EngineBuildInfo? info)
+    public bool TryGetVersionInfo(string version, [NotNullWhen(true)] out EngineBuildInfo? info, out bool insecure)
     {
-        info = GetVersionInfo(version);
+        info = GetVersionInfo(version, out insecure);
         return info != null;
     }
 
     public async Task<AssemblyApi?> EnsureEngine(string version, ILoadingHandlerFactory loadingHandlerFactory, CancellationToken cancellationToken = default)
     {
+        EnsureEngineVersion(version, out var info);
+        
         _logger.Log("Ensure engine " + version);
         using var loadingHandler = loadingHandlerFactory.CreateLoadingContext(new FileLoadingFormater());
         loadingHandler.SetLoadingMessage("Ensuring engine " + version);
@@ -132,8 +141,7 @@ public sealed class EngineService
 
     public async Task DownloadEngine(string version, ILoadingHandler loadingHandler, CancellationToken cancellationToken = default)
     {
-        if (!TryGetVersionInfo(version, out var info))
-            return;
+        EnsureEngineVersion(version, out var info);
 
         _logger.Log("Downloading engine version " + version);
         loadingHandler.SetLoadingMessage("Downloading engine version " + version);
@@ -233,6 +241,18 @@ public sealed class EngineService
         var s = await _restService.Client.GetStreamAsync(info.Url);
         _engineFileApi.Save(ConcatName(moduleName, moduleVersion), s, loadingHandler);
         await s.DisposeAsync();
+    }
+
+    private void EnsureEngineVersion(string version, out EngineBuildInfo info)
+    {
+        if (!TryGetVersionInfo(version, out info, out var insecure))
+        {
+            if (insecure)
+            {
+                throw new Exception($"Engine version {version} is insecure! If you are a server hoster, try update your engine.");
+            }
+            throw new NotSupportedException("No engine version info available");
+        }
     }
 
     private string ConcatName(string moduleName, string moduleVersion)

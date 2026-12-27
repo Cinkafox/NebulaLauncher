@@ -10,6 +10,7 @@ public static class Program
 {
     private static Mutex? _mutex;
     public static bool IsNewInstance;
+    
     [STAThread]
     public static void Main(string[] args)
     {
@@ -33,7 +34,8 @@ public static class Program
         services.AddServices();
         
         var serviceProvider = services.BuildServiceProvider();
-        var task = serviceProvider.GetService<RunningApp>()!.Run(args);
+        var task = serviceProvider.GetService<RunningApp>()!
+            .Run(args);
         task.Wait();
     }
 
